@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competency Test Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== DASHBOARD ===== -->
+<main id="screen-dashboard" class="screen" hidden>
+  <div class="container narrow">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">CT</div>
+      <div>
+        <h1>Competency Test Simulator</h1>
+        <p class="subtitle">Professional Examination Practice</p>
+      </div>
+    </header>
+
+    <section class="card hero">
+      <p class="lead">Simulasi ujian berbasis komputer (CBT) untuk latihan kompetensi. Kerjakan soal dengan batas waktu, kumpulkan jawaban, lalu tinjau hasil dan kunci jawaban setelah ujian selesai.</p>
+      <div class="stat-row">
+        <div class="stat"><span class="stat-num" id="total-questions">0</span><span class="stat-label">Total soal tersedia</span></div>
+        <div class="stat"><span class="stat-num">5</span><span class="stat-label">Unit kompetensi</span></div>
+        <div class="stat"><span class="stat-num" id="time-rule">1</span><span class="stat-label">Menit per soal</span></div>
+      </div>
+    </section>
+
+    <section id="resume-banner" class="card banner" hidden>
+      <div>
+        <strong id="resume-title"></strong>
+        <p id="resume-text" class="muted"></p>
+      </div>
+      <div class="banner-actions">
+        <button class="btn btn-primary" id="btn-resume" type="button"></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Kategori / Unit</h2>
+      <div id="unit-options" class="choice-grid" role="radiogroup" aria-label="Pilih unit"></div>
+
+      <h2 class="section-title">Jumlah Soal</h2>
+      <div id="count-options" class="choice-grid count" role="radiogroup" aria-label="Pilih jumlah soal"></div>
+
+      <div class="info-box">
+        <span class="info-icon" aria-hidden="true">i</span>
+        <p>Urutan soal dan pilihan jawaban <strong>diacak setiap kali sesi baru dimulai</strong>. Kunci jawaban dan pembahasan hanya tampil setelah ujian dikumpulkan.</p>
+      </div>
+
+      <div class="start-row">
+        <p class="muted" id="session-summary"></p>
+        <button class="btn btn-primary btn-lg" id="btn-start" type="button">Start Examination</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ===== EXAM ===== -->
+<div id="screen-exam" class="screen" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-title">
+        <strong>Competency Test Simulator</strong>
+        <span class="chip" id="exam-unit"></span>
+      </div>
+      <div class="timer" id="timer" role="timer" aria-label="Sisa waktu">
+        <span class="timer-icon" aria-hidden="true">&#9201;</span><span id="timer-text">00:00</span>
+      </div>
+      <button class="btn btn-danger-outline" id="btn-finish" type="button">Finish Examination</button>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-bar" id="exam-progress"></div></div>
+  </header>
+
+  <div class="container exam-layout">
+    <section class="card question-card" aria-live="polite">
+      <div class="q-head">
+        <span class="q-number" id="q-number"></span>
+        <span class="q-status" id="q-status"></span>
+      </div>
+      <h2 class="q-text" id="q-text"></h2>
+      <div class="options" id="q-options" role="radiogroup" aria-label="Pilihan jawaban"></div>
+      <div class="q-nav">
+        <button class="btn btn-secondary" id="btn-prev" type="button">&larr; Previous</button>
+        <button class="btn btn-primary" id="btn-next" type="button">Next &rarr;</button>
+      </div>
+    </section>
+
+    <aside class="card navigator">
+      <div class="nav-head">
+        <h3>Navigasi Soal</h3>
+        <span class="muted" id="progress-text"></span>
+      </div>
+      <div class="q-grid" id="q-grid"></div>
+      <ul class="legend">
+        <li><span class="dot dot-todo"></span>Belum dijawab</li>
+        <li><span class="dot dot-done"></span>Sudah dijawab</li>
+        <li><span class="dot dot-current"></span>Sedang dibuka</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<main id="screen-result" class="screen" hidden>
+  <div class="container narrow">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">CT</div>
+      <div>
+        <h1>Hasil Ujian</h1>
+        <p class="subtitle" id="result-sub"></p>
+      </div>
+    </header>
+
+    <section class="card result-hero">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-label"><span id="score-num">0</span><small>/ 100</small></div>
+      </div>
+      <div class="result-meta">
+        <span class="badge" id="result-badge"></span>
+        <p class="muted" id="result-note"></p>
+      </div>
+    </section>
+
+    <section class="metric-grid">
+      <div class="card metric"><span class="metric-num ok" id="m-correct">0</span><span class="metric-label">Jawaban benar</span></div>
+      <div class="card metric"><span class="metric-num bad" id="m-wrong">0</span><span class="metric-label">Jawaban salah</span></div>
+      <div class="card metric"><span class="metric-num" id="m-empty">0</span><span class="metric-label">Soal kosong</span></div>
+      <div class="card metric"><span class="metric-num" id="m-accuracy">0%</span><span class="metric-label">Akurasi (benar dari yang dijawab)</span></div>
+      <div class="card metric"><span class="metric-num" id="m-time">00:00</span><span class="metric-label">Waktu pengerjaan</span></div>
+      <div class="card metric"><span class="metric-num" id="m-total">0</span><span class="metric-label">Total soal</span></div>
+    </section>
+
+    <div class="action-row">
+      <button class="btn btn-primary" id="btn-review" type="button">Review Answers</button>
+      <button class="btn btn-secondary" id="btn-retake" type="button">Retake Examination</button>
+      <button class="btn btn-ghost" id="btn-home" type="button">Back to Dashboard</button>
+    </div>
+  </div>
+</main>
+
+<!-- ===== REVIEW ===== -->
+<div id="screen-review" class="screen" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-title"><strong>Review Jawaban</strong><span class="chip" id="review-unit"></span></div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" id="btn-review-result" type="button">Hasil</button>
+        <button class="btn btn-ghost" id="btn-review-home" type="button">Dashboard</button>
+      </div>
+    </div>
+  </header>
+  <div class="container exam-layout">
+    <section class="card question-card">
+      <div class="q-head">
+        <span class="q-number" id="r-number"></span>
+        <span class="status-pill" id="r-status"></span>
+      </div>
+      <h2 class="q-text" id="r-text"></h2>
+      <div class="options" id="r-options"></div>
+      <div class="answer-summary" id="r-summary"></div>
+      <div class="explain" id="r-explain"></div>
+      <div class="q-nav">
+        <button class="btn btn-secondary" id="r-prev" type="button">&larr; Previous</button>
+        <button class="btn btn-primary" id="r-next" type="button">Next &rarr;</button>
+      </div>
+    </section>
+    <aside class="card navigator">
+      <div class="nav-head"><h3>Navigasi Soal</h3></div>
+      <div class="q-grid" id="r-grid"></div>
+      <ul class="legend">
+        <li><span class="dot dot-ok"></span>Benar</li>
+        <li><span class="dot dot-bad"></span>Salah</li>
+        <li><span class="dot dot-todo"></span>Tidak dijawab</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 id="modal-title">Kumpulkan Ujian?</h3>
+    <div class="modal-stats">
+      <div><span class="metric-num ok" id="mod-answered">0</span><span class="metric-label">Sudah dijawab</span></div>
+      <div><span class="metric-num" id="mod-unanswered">0</span><span class="metric-label">Belum dijawab</span></div>
+    </div>
+    <div class="warn-box" id="mod-warn" hidden></div>
+    <p class="muted">Setelah dikumpulkan, jawaban dikunci dan tidak dapat diubah. Ujian akan diakhiri.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="mod-cancel" type="button">Cancel</button>
+      <button class="btn btn-primary" id="mod-submit" type="button">Submit Examination</button>
+    </div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
